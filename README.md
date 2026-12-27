@@ -93,7 +93,3 @@ Usage:
 ```
 ponylib-parser FILE_OR_DIR [FILE_OR_DIR]
 ```
-
----
-
-_[Obsolete python + django based version](https://github.com/maizy/PonyLib/tree/v1)_
