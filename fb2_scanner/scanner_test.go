@@ -1,6 +1,8 @@
 package fb2_scanner
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -93,4 +95,25 @@ func TestFb2Scanner(t *testing.T) {
 			a.ElementsMatch(tt.data.expectedBookTitles, getMatchedBookTitles(&tt.data.target))
 		})
 	}
+}
+
+func TestBrokenZipArchive(t *testing.T) {
+	a := assert.New(t)
+	content, err := os.ReadFile("test/data/zip/tree.zip")
+	a.NoError(err)
+	brokenZip := filepath.Join(t.TempDir(), "truncated.zip")
+	a.NoError(os.WriteFile(brokenZip, content[:300], 0o600))
+
+	ctx := NewScannerContext()
+	target := &ZipArchiveTarget{Path: brokenZip}
+	var results []ScannerResult
+	for res := range target.Scan(ctx) {
+		results = append(results, res)
+	}
+
+	if a.Len(results, 1) {
+		a.False(results[0].IsSuccess())
+		a.ErrorContains(*results[0].Error, "unable to open zip archive")
+	}
+	a.Empty(ctx.openFileSemaphore)
 }
