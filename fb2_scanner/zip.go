@@ -34,12 +34,10 @@ func (z *ZipArchiveTarget) Scan(ctx ScannerContext) <-chan ScannerResult {
 	wg := sync.WaitGroup{}
 
 	go func() {
+		defer close(resultChan)
 		ctx.AcquireFileSemaphore()
+		defer ctx.ReleaseFileSemaphore()
 		zipFile, err := zip.OpenReader(z.Path)
-		defer func() {
-			_ = zipFile.Close()
-			ctx.ReleaseFileSemaphore()
-		}()
 		if err != nil {
 			resultChan <- ScannerResult{
 				Source:     &FileSource{z.Path},
@@ -48,6 +46,9 @@ func (z *ZipArchiveTarget) Scan(ctx ScannerContext) <-chan ScannerResult {
 			}
 			return
 		}
+		defer func() {
+			_ = zipFile.Close()
+		}()
 
 		for _, file := range zipFile.File {
 			filePath := file.Name
@@ -101,7 +102,6 @@ func (z *ZipArchiveTarget) Scan(ctx ScannerContext) <-chan ScannerResult {
 			}
 		}
 		wg.Wait()
-		close(resultChan)
 	}()
 	return resultChan
 }
