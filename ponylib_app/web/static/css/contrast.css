@@ -1,0 +1,60 @@
+/* Some readers report a slow refresh rate even when they expose a color screen. */
+@media (monochrome), (update: slow), (prefers-contrast: more) {
+  .form-control,
+  .btn,
+  .page-link,
+  .page-link:hover,
+  .disabled > .page-link {
+    color: #000;
+    background-color: #fff;
+    border-color: #000;
+    transition: none;
+  }
+
+  .form-control,
+  .btn {
+    border-width: 2px;
+  }
+
+  .form-control.is-invalid {
+    border: 2px dashed #000;
+    background-image: none;
+  }
+
+  .invalid-feedback {
+    color: #000;
+    font-weight: bold;
+  }
+
+  .btn:hover,
+  .active > .page-link {
+    color: #fff;
+    background-color: #000;
+    border-color: #000;
+  }
+
+  .form-control:focus,
+  .form-control.is-invalid:focus,
+  .btn:focus,
+  .page-link:focus {
+    color: #000;
+    background-color: #fff;
+    border-color: #000;
+    outline: 2px solid #000;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .form-text,
+  .form-text code,
+  .text-muted,
+  .text-secondary,
+  main a.h5 {
+    color: #000 !important;
+  }
+
+  main a.h5,
+  a.page-link {
+    text-decoration: underline !important;
+  }
+}
